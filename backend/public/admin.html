@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel | Lilian's Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --navy:#0a192f; --navy2:#112240; --navy3:#1d3461;
+      --cyan:#64ffda; --cyan2:#00bcd4; --white:#e6f1ff; --gray:#8892b0;
+    }
+    body { font-family:'Poppins',sans-serif; background:var(--navy); color:var(--white); }
+
+    /* HEADER */
+    .admin-header {
+      background:var(--navy2);
+      border-bottom:2px solid var(--cyan);
+      padding:20px 40px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .admin-header h1 { font-size:1.5rem; font-weight:700; }
+    .admin-header h1 span { color:var(--cyan); }
+    .back-btn {
+      background:transparent;
+      border:2px solid var(--cyan);
+      color:var(--cyan);
+      padding:8px 20px;
+      border-radius:6px;
+      cursor:pointer;
+      font-family:'Poppins',sans-serif;
+      font-size:0.85rem;
+      text-decoration:none;
+      transition:all 0.3s;
+    }
+    .back-btn:hover { background:rgba(100,255,218,0.1); }
+
+    /* LAYOUT */
+    .admin-container { display:flex; min-height:calc(100vh - 72px); }
+    .sidebar {
+      width:240px;
+      background:var(--navy2);
+      border-right:1px solid rgba(100,255,218,0.1);
+      padding:30px 0;
+      flex-shrink:0;
+    }
+    .sidebar-item {
+      padding:14px 30px;
+      cursor:pointer;
+      color:var(--gray);
+      font-size:0.9rem;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      transition:all 0.3s;
+      border-left:3px solid transparent;
+    }
+    .sidebar-item:hover, .sidebar-item.active {
+      color:var(--cyan);
+      background:rgba(100,255,218,0.05);
+      border-left-color:var(--cyan);
+    }
+
+    /* MAIN */
+    .admin-main { flex:1; padding:40px; overflow-y:auto; }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+    .tab-title {
+      font-size:1.5rem;
+      font-weight:700;
+      color:var(--white);
+      margin-bottom:30px;
+      padding-bottom:15px;
+      border-bottom:1px solid rgba(100,255,218,0.15);
+    }
+    .tab-title span { color:var(--cyan); }
+
+    /* API CARDS */
+    .api-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; }
+    .api-card {
+      background:var(--navy2);
+      border:1px solid rgba(100,255,218,0.15);
+      border-radius:12px;
+      padding:25px;
+      transition:all 0.3s;
+      border-top:3px solid var(--cyan);
+    }
+    .api-card:hover { border-color:var(--cyan); transform:translateY(-4px); box-shadow:0 10px 30px rgba(0,0,0,0.3); }
+    .api-method {
+      display:inline-block;
+      padding:4px 12px;
+      border-radius:20px;
+      font-size:0.75rem;
+      font-weight:700;
+      letter-spacing:1px;
+      margin-bottom:12px;
+    }
+    .method-get { background:rgba(100,255,218,0.15); color:var(--cyan); }
+    .method-put { background:rgba(255,165,0,0.15); color:orange; }
+    .method-post { background:rgba(0,188,212,0.15); color:var(--cyan2); }
+    .api-card h3 { font-size:0.95rem; font-weight:600; margin-bottom:8px; color:var(--white); font-family:monospace; }
+    .api-card p { color:var(--gray); font-size:0.85rem; }
+    .test-btn {
+      margin-top:15px;
+      background:rgba(100,255,218,0.1);
+      border:1px solid var(--cyan);
+      color:var(--cyan);
+      padding:6px 16px;
+      border-radius:6px;
+      cursor:pointer;
+      font-size:0.8rem;
+      font-family:'Poppins',sans-serif;
+      transition:all 0.3s;
+    }
+    .test-btn:hover { background:rgba(100,255,218,0.2); }
+    .api-response {
+      margin-top:12px;
+      background:var(--navy3);
+      border-radius:6px;
+      padding:12px;
+      font-size:0.78rem;
+      font-family:monospace;
+      color:var(--cyan2);
+      display:none;
+      max-height:150px;
+      overflow-y:auto;
+      word-break:break-all;
+    }
+
+    /* FORM */
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .form-group { display:flex; flex-direction:column; gap:8px; }
+    .form-group.full { grid-column:1/-1; }
+    .form-group label { color:var(--cyan); font-size:0.8rem; font-weight:600; letter-spacing:1px; text-transform:uppercase; }
+    .form-group input, .form-group textarea {
+      background:var(--navy2);
+      border:1px solid rgba(100,255,218,0.2);
+      border-radius:8px;
+      padding:12px 16px;
+      color:var(--white);
+      font-family:'Poppins',sans-serif;
+      font-size:0.9rem;
+      outline:none;
+      transition:border-color 0.3s;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color:var(--cyan); }
+    .form-group textarea { resize:vertical; min-height:100px; }
+    .save-btn {
+      margin-top:30px;
+      background:var(--cyan);
+      color:var(--navy);
+      border:none;
+      padding:14px 40px;
+      border-radius:8px;
+      font-family:'Poppins',sans-serif;
+      font-size:1rem;
+      font-weight:700;
+      cursor:pointer;
+      transition:all 0.3s;
+    }
+    .save-btn:hover { background:var(--cyan2); color:var(--white); }
+
+    /* TOAST */
+    .toast {
+      position:fixed;
+      bottom:30px;
+      right:30px;
+      background:var(--cyan);
+      color:var(--navy);
+      padding:14px 28px;
+      border-radius:8px;
+      font-weight:700;
+      font-size:0.9rem;
+      opacity:0;
+      transform:translateY(20px);
+      transition:all 0.4s;
+      z-index:9999;
+    }
+    .toast.show { opacity:1; transform:translateY(0); }
+
+    /* SKILLS EDITOR */
+    .skills-editor { display:flex; flex-direction:column; gap:15px; }
+    .skill-row {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      background:var(--navy2);
+      border:1px solid rgba(100,255,218,0.15);
+      border-radius:10px;
+      padding:16px;
+    }
+    .skill-row input {
+      background:var(--navy3);
+      border:1px solid rgba(100,255,218,0.2);
+      border-radius:6px;
+      padding:8px 12px;
+      color:var(--white);
+      font-family:'Poppins',sans-serif;
+      font-size:0.85rem;
+      outline:none;
+    }
+    .skill-row input:focus { border-color:var(--cyan); }
+    .skill-row input.icon { width:70px; text-align:center; }
+    .skill-row input.name { flex:1; }
+    .skill-row input.level { width:80px; }
+    .del-btn {
+      background:rgba(255,80,80,0.1);
+      border:1px solid rgba(255,80,80,0.3);
+      color:#ff5050;
+      padding:6px 12px;
+      border-radius:6px;
+      cursor:pointer;
+      font-size:0.8rem;
+    }
+    .add-btn {
+      background:rgba(100,255,218,0.1);
+      border:1px dashed var(--cyan);
+      color:var(--cyan);
+      padding:12px;
+      border-radius:10px;
+      cursor:pointer;
+      font-family:'Poppins',sans-serif;
+      font-size:0.9rem;
+      transition:all 0.3s;
+    }
+    .add-btn:hover { background:rgba(100,255,218,0.15); }
+  </style>
+</head>
+<body>
+
+  <div class="admin-header">
+    <h1>🔧 Admin <span>Panel</span></h1>
+    <a href="/" class="back-btn">← Back to Portfolio</a>
+  </div>
+
+  <div class="admin-container">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-item active" onclick="showTab('apis')">
+        <i class="fas fa-plug"></i> API Endpoints
+      </div>
+      <div class="sidebar-item" onclick="showTab('profile')">
+        <i class="fas fa-user"></i> Edit Profile
+      </div>
+      <div class="sidebar-item" onclick="showTab('skills')">
+        <i class="fas fa-code"></i> Edit Skills
+      </div>
+      <div class="sidebar-item" onclick="showTab('contact')">
+        <i class="fas fa-envelope"></i> Edit Contact
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="admin-main">
+
+      <!-- TAB 1: API ENDPOINTS -->
+      <div class="tab-content active" id="tab-apis">
+        <h2 class="tab-title">API <span>Endpoints</span></h2>
+        <div class="api-cards" id="api-cards-container">
+          <p style="color:var(--gray)">Loading APIs...</p>
+        </div>
+      </div>
+
+      <!-- TAB 2: EDIT PROFILE -->
+      <div class="tab-content" id="tab-profile">
+        <h2 class="tab-title">Edit <span>Profile</span></h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="edit-name" placeholder="Your full name"/>
+          </div>
+          <div class="form-group">
+            <label>Title / Role</label>
+            <input type="text" id="edit-title" placeholder="e.g. Data Scientist"/>
+          </div>
+          <div class="form-group">
+            <label>Photo URL</label>
+            <input type="text" id="edit-photo" placeholder="https://..."/>
+          </div>
+          <div class="form-group full">
+            <label>Short Bio</label>
+            <textarea id="edit-bio" placeholder="Write a short bio..."></textarea>
+          </div>
+          <div class="form-group full">
+            <label>About Me (longer)</label>
+            <textarea id="edit-about" placeholder="Detailed about section..."></textarea>
+          </div>
+        </div>
+        <button class="save-btn" onclick="saveProfile()">💾 Save Profile</button>
+      </div>
+
+      <!-- TAB 3: EDIT SKILLS -->
+      <div class="tab-content" id="tab-skills">
+        <h2 class="tab-title">Edit <span>Skills</span></h2>
+        <div class="skills-editor" id="skills-editor"></div>
+        <button class="add-btn" onclick="addSkillRow()" style="margin-top:15px">+ Add Skill</button>
+        <button class="save-btn" onclick="saveSkills()">💾 Save Skills</button>
+      </div>
+
+      <!-- TAB 4: EDIT CONTACT -->
+      <div class="tab-content" id="tab-contact">
+        <h2 class="tab-title">Edit <span>Contact</span></h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="text" id="edit-email" placeholder="your@email.com"/>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" id="edit-phone" placeholder="0700000000"/>
+          </div>
+          <div class="form-group">
+            <label>Location</label>
+            <input type="text" id="edit-location" placeholder="City, Country"/>
+          </div>
+        </div>
+        <button class="save-btn" onclick="saveContact()">💾 Save Contact</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">✅ Saved successfully!</div>
+
+  <script>
+    const API = 'http://localhost:5000';
+    let currentData = {};
+
+    async function init() {
+      await loadData();
+      loadAPIs();
+      fillForms();
+    }
+
+    async function loadData() {
+      const res = await fetch(`${API}/api/portfolio`);
+      currentData = await res.json();
+    }
+
+    async function loadAPIs() {
+      const res = await fetch(`${API}/api/endpoints`);
+      const apis = await res.json();
+      const container = document.getElementById('api-cards-container');
+      container.innerHTML = '';
+      apis.forEach(api => {
+        container.innerHTML += `
+          <div class="api-card">
+            <span class="api-method method-${api.method.toLowerCase()}">${api.method}</span>
+            <h3>${api.route}</h3>
+            <p>${api.description}</p>
+            <button class="test-btn" onclick="testApi('${api.route}', '${api.method}', this)">▶ Test</button>
+            <div class="api-response" id="res-${api.route.replace(/\//g,'-')}"></div>
+          </div>`;
+      });
+    }
+
+    async function testApi(route, method, btn) {
+      const id = 'res-' + route.replace(/\//g, '-');
+      const box = document.getElementById(id);
+      box.style.display = 'block';
+      box.textContent = 'Loading...';
+      try {
+        const res = await fetch(`${API}${route}`);
+        const data = await res.json();
+        box.textContent = JSON.stringify(data, null, 2);
+      } catch(e) {
+        box.textContent = 'Error: ' + e.message;
+      }
+    }
+
+    function fillForms() {
+      if (currentData.name) document.getElementById('edit-name').value = currentData.name;
+      if (currentData.title) document.getElementById('edit-title').value = currentData.title;
+      if (currentData.bio) document.getElementById('edit-bio').value = currentData.bio;
+      if (currentData.about) document.getElementById('edit-about').value = currentData.about;
+      if (currentData.photo) document.getElementById('edit-photo').value = currentData.photo;
+      if (currentData.contact) {
+        document.getElementById('edit-email').value = currentData.contact.email || '';
+        document.getElementById('edit-phone').value = currentData.contact.phone || '';
+        document.getElementById('edit-location').value = currentData.contact.location || '';
+      }
+      if (currentData.skills) renderSkillsEditor(currentData.skills);
+    }
+
+    function renderSkillsEditor(skills) {
+      const editor = document.getElementById('skills-editor');
+      editor.innerHTML = '';
+      skills.forEach((s, i) => {
+        editor.innerHTML += `
+          <div class="skill-row">
+            <input class="icon" type="text" value="${s.icon}" placeholder="🐍"/>
+            <input class="name" type="text" value="${s.name}" placeholder="Skill name"/>
+            <input class="level" type="number" min="0" max="100" value="${s.level}" placeholder="85"/>
+            <button class="del-btn" onclick="this.parentElement.remove()">✕</button>
+          </div>`;
+      });
+    }
+
+    function addSkillRow() {
+      const editor = document.getElementById('skills-editor');
+      editor.innerHTML += `
+        <div class="skill-row">
+          <input class="icon" type="text" value="" placeholder="🐍"/>
+          <input class="name" type="text" value="" placeholder="Skill name"/>
+          <input class="level" type="number" min="0" max="100" value="80" placeholder="80"/>
+          <button class="del-btn" onclick="this.parentElement.remove()">✕</button>
+        </div>`;
+    }
+
+    async function saveProfile() {
+      const body = {
+        name: document.getElementById('edit-name').value,
+        title: document.getElementById('edit-title').value,
+        bio: document.getElementById('edit-bio').value,
+        about: document.getElementById('edit-about').value,
+        photo: document.getElementById('edit-photo').value,
+      };
+      await fetch(`${API}/api/portfolio`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+      showToast('Profile saved!');
+    }
+
+    async function saveSkills() {
+      const rows = document.querySelectorAll('.skill-row');
+      const skills = Array.from(rows).map(row => {
+        const inputs = row.querySelectorAll('input');
+        return { icon: inputs[0].value, name: inputs[1].value, level: parseInt(inputs[2].value) };
+      });
+      await fetch(`${API}/api/portfolio`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ skills }) });
+      showToast('Skills saved!');
+    }
+
+    async function saveContact() {
+      const contact = {
+        email: document.getElementById('edit-email').value,
+        phone: document.getElementById('edit-phone').value,
+        location: document.getElementById('edit-location').value,
+      };
+      await fetch(`${API}/api/portfolio`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ contact }) });
+      showToast('Contact saved!');
+    }
+
+    function showTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      event.currentTarget.classList.add('active');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = '✅ ' + msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    init();
+  </script>
+</body>
+</html>
